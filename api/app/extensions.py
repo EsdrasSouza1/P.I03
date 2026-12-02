@@ -15,11 +15,19 @@ class MongoDB:
         if not mongo_uri:
             raise ValueError("A variável MONGO_URI não foi definida no ambiente ou no arquivo .env.")
 
-        # Conecta ao MongoDB Atlas / Local via MongoEngine
-        self.connection = connect(
-            db=mongo_db,
-            host=mongo_uri
-        )
+        # Conecta ao MongoDB Atlas / Local via MongoEngine (ou mongomock em ambiente local sem mongod)
+        if mongo_uri.startswith("mongomock://"):
+            import mongomock
+            self.connection = connect(
+                db=mongo_db,
+                host="mongodb://localhost",
+                mongo_client_class=mongomock.MongoClient,
+            )
+        else:
+            self.connection = connect(
+                db=mongo_db,
+                host=mongo_uri
+            )
         return self.connection
 
 db = MongoDB()
